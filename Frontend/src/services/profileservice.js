@@ -42,3 +42,30 @@ export async function UpdateProfile(updateProfile){
         console.log(error)
         return error
     }}
+
+
+
+
+
+
+// Rider ke liye GET function (Status check karne ke liye)
+export async function GetRiderProfile() {
+    try {
+        const response = await api.get('profile/?role=Rider');
+        return { success: true, data: response.data };
+    } catch (error) {
+        console.log("Get Rider Profile Error:", error);
+        return { success: false, error: error.response?.data || "Network Error" };
+    }
+}
+
+// Rider ke liye POST function (Form submit karne ke liye)
+export async function SubmitRiderForm(formData) {
+    try {
+        const response = await api.post('profile/?role=Rider', formData);
+        return { success: true, data: response.data };
+    } catch (error) {
+        console.log("Submit Rider Form Error:", error);
+        return { success: false, error: error.response?.data || "Network Error" };
+    }
+}

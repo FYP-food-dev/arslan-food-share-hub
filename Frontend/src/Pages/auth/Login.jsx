@@ -56,6 +56,13 @@ const Login = () => {
         localStorage.setItem("access",result.data.access)
         localStorage.setItem("refresh",result.data.refresh)
         console.log(roles.length)
+                // ✅ ADMIN CHECK ADD KAREIN
+        if (roles.includes("Admin")) {
+            navigate("/admin/dashboard");
+            toast.success("Welcome Admin!");
+            resetForm();
+            return; // Yahan return lagana zaroori hai taake neeche ka code na chale
+        }
         if (roles.length===1){
         const  role=roles[0]
         setActiveRole(role)

@@ -27,6 +27,13 @@ const ChooseRole = () => <h1>Choose Role</h1>;
 //const ReceiverDashboard = () => <h1>Receiver Dashboard</h1>;
 //const RiderDashboard = () => <h1>Rider Dashboard</h1>;
 
+//admin routes
+import AdminDashboard from "./Pages/Dashboard/Admin/AdminDashboard";
+import AdminRiders from './Pages/Dashboard/Admin/AdminRiders';
+import AdminLayout from './Pages/Dashboard/Admin/AdminLayout';
+import AdminUsers from './Pages/Dashboard/Admin/AdminUsers';
+import AdminListings from './Pages/Dashboard/Admin/AdminListings';
+import AdminDeliveries from './Pages/Dashboard/Admin/AdminDeliveries';
 const App = () => {
     return (
             <AuthProvider>
@@ -37,6 +44,35 @@ const App = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/choose-role" element={<ChooseRole />} />
+
+
+
+
+                    <Route 
+                        path="/admin" 
+                        element={
+                            <ProtectedRoute allowedRoles={["Admin"]}>
+                                <AdminLayout />
+                            </ProtectedRoute>
+                        } 
+                    >
+                        {/* Jab URL /admin/dashboard ho, to AdminDashboard load ho */}
+                        <Route path="dashboard" element={<AdminDashboard />} />
+                        
+                        {/* Jab URL /admin/riders ho, to AdminRiders load ho */}
+                        <Route path="riders" element={<AdminRiders />} />
+                        <Route path="users" element={<AdminUsers />} />
+                        <Route path="listings" element={<AdminListings />} />
+                        <Route path="deliveries" element={<AdminDeliveries />} />
+                        </Route>
+
+                    <Route path="/admin/dashboard" 
+                        element={
+                            <ProtectedRoute allowedRoles={["Admin"]}>
+                                <AdminDashboard />
+                            </ProtectedRoute>
+                        } 
+                    />
 
                     {/* Donor Protected Routes */}
                     <Route path="/donor" element={
