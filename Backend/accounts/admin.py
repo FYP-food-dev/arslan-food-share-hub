@@ -12,3 +12,10 @@ admin.site.register(RiderProfile)
 
 
 
+# class RiderProfileAdmin(admin.ModelAdmin):
+#     list_display = ('user', 'vehicle_type', 'vehicle_number', 'approval_status', 'availability')
+#     list_filter = ('approval_status', 'vehicle_type')
+#     search_fields = ('user__username', 'vehicle_number')
+#     list_editable = ('approval_status',) # Direct list se status change kar sakenge
+
+

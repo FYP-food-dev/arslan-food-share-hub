@@ -3,9 +3,20 @@ from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+
+# from Backend.donations.models import Donation
 from .models import User,DonorProfile,ReceiverProfile,RiderProfile
 from .serializer import RegisterSerializer,LoginSerializer,UserSerializer,ReceiverProfileSerializer,DonorProfileSerializer,RiderProfileSerializer
 # Create your views here.
+
+
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+from donations.models import Donation, FoodListing
+
+
+
 @api_view(['POST'])
 def register(request):
     serializer = RegisterSerializer(data=request.data)
@@ -72,6 +83,8 @@ def profile(request):
         "vehicle_type": "",
         "vehicle_number": "",
         "availability": False,
+        "approval_status": "PENDING",  # <--- Yeh add karein
+        "admin_remarks": "",           # <--- Yeh add karein
     }
 }
     if request.method=="GET":
@@ -84,7 +97,7 @@ def profile(request):
                 **profile_data
             }
             return Response({
-                "exist":True,
+                "exists":True,
                 'profile':response_data
             })
         except profile_model.DoesNotExist:
@@ -99,6 +112,9 @@ def profile(request):
                  'profile':response_data
             })
     if request.method == "POST":
+          # ✅ YEH 3 LINES ADD KAREIN (Crash rokne ke liye)
+        if profile_model.objects.filter(user=request.user).exists():
+            return Response({"detail": "Profile already exists. Please update via PATCH."}, status=400)
 
         user_serializer = UserSerializer(
         request.user,
@@ -152,3 +168,134 @@ def profile(request):
             }
             }
         )
+
+    
+
+
+
+
+
+# admin works
+
+@api_view(['GET'])
+@permission_classes([IsAdminUser]) # Sirf Admin access kar sakta hai
+def admin_dashboard_stats(request):
+    # Data count karein
+    total_donors = User.objects.filter(roles__name='Donor').count()
+    total_receivers = User.objects.filter(roles__name='Receiver').count()
+    active_riders = RiderProfile.objects.filter(approval_status='APPROVED').count()
+    pending_riders = RiderProfile.objects.filter(approval_status='PENDING').count()
+
+    return Response({
+        "total_donors": total_donors,
+        "total_receivers": total_receivers,
+        "active_riders": active_riders,
+        "pending_riders": pending_riders,
+    })
+
+
+
+
+# 1. Saare Riders ki list nikalne ke liye
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def admin_get_riders(request):
+    # Hum har rider ke sath uske user ki details bhi bhejenge
+    riders = RiderProfile.objects.all().order_by('-id')
+    
+    data = []
+    for rider in riders:
+        data.append({
+            "id": rider.id,
+            "username": rider.user.username,
+            "email": rider.user.email,
+            "vehicle_type": rider.vehicle_type,
+            "vehicle_number": rider.vehicle_number,
+            "status": rider.approval_status,
+        })
+    return Response(data)
+
+# 2. Rider ka status update karne ke liye (Approve/Reject)
+@api_view(['PATCH'])
+@permission_classes([IsAdminUser])
+def admin_update_rider_status(request, rider_id):
+    try:
+        rider = RiderProfile.objects.get(id=rider_id)
+        new_status = request.data.get('status')
+        
+        if new_status in ['APPROVED', 'REJECTED', 'PENDING']:
+            rider.approval_status = new_status
+            rider.save()
+            return Response({"message": f"Rider status updated to {new_status}"})
+        return Response({"error": "Invalid status"}, status=400)
+    except RiderProfile.DoesNotExist:
+        return Response({"error": "Rider not found"}, status=404)
+
+
+
+
+
+
+
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def admin_get_users(request):
+    users = User.objects.all().order_by('-id')
+    data = []
+    for user in users:
+        # User ke tamam roles nikalne ke liye
+        roles = list(user.roles.values_list('name', flat=True))
+        
+        data.append({
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "is_active": user.is_active,
+            "roles": roles,
+        })
+    return Response(data)
+
+
+
+
+
+
+
+# Agar aapke paas donations app hai to uske models import karein
+# from donations.models import FoodListing, Donation
+
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def admin_get_listings(request):
+    # Aapke model ke hisaab se fields adjust kar lein
+    listings = FoodListing.objects.all().order_by('-id')
+    data = []
+    for item in listings:
+        data.append({
+            "id": item.id,
+            "food_type": item.food_type, # e.g., "Biryani"
+            "quantity": item.quantity,   # e.g., "5 kg"
+            "donor": item.donor.username,
+            "status": item.status,       # e.g., AVAILABLE, CLAIMED
+            "created_at": item.created_at.strftime("%Y-%m-%d"),
+        })
+    return Response(data)
+
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def admin_get_deliveries(request):
+    # Aapke Donation/Delivery model ke hisaab se
+    deliveries = Donation.objects.all().order_by('-id')
+    data = []
+    for d in deliveries:
+        data.append({
+            "id": d.id,
+            "food_item": d.food.food_type,
+            "receiver": d.receiver.username,
+            "rider": d.rider.username if d.rider else "Not Assigned",
+            "status": d.status, # e.g., PENDING, COMPLETED
+        })
+    return Response(data)
+
+
+

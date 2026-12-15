@@ -1,5 +1,6 @@
 from django.db import models
 from accounts.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 # Create your models here.
@@ -32,15 +33,48 @@ class Donation(models.Model):
 
     def __str__(self):
          return f"Donation of {self.quantity} for {self.food.food_name} by {self.receiver.username}"
-class Feedback(models.Model):
-    donation = models.OneToOneField(Donation,on_delete=models.CASCADE,related_name='feedback')
+# class Feedback(models.Model):
+#     donation = models.OneToOneField(Donation,on_delete=models.CASCADE,related_name='feedback')
 
-    rating = models.PositiveIntegerField()
+#     rating = models.PositiveIntegerField()
+#     comments = models.TextField(blank=True)
+#     feedback_date = models.DateTimeField(auto_now_add=True)
+
+#     def __str__(self):
+#         return f"Feedback for {self.donation.food.food_name}"
+
+class Feedback(models.Model):
+    # ✅ Kis Donation par feedback hai
+    donation = models.OneToOneField(Donation, on_delete=models.CASCADE, related_name='feedback')
+    
+    # ✅ Kisne feedback diya (Receiver)
+    reviewer = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='given_feedbacks',
+        null=True, # Purani entries ke liye null rakha hai
+        blank=True
+    )
+    
+    # ✅ Kisay feedback mila (Donor ya Rider)
+    recipient = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='received_feedbacks',
+        null=True, 
+        blank=True
+    )
+    
+    # ✅ Rating 1 se 5 ke darmiyan
+    rating = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    
     comments = models.TextField(blank=True)
     feedback_date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Feedback for {self.donation.food.food_name}"
+        return f"Feedback for {self.donation.food.food_name} - {self.rating} Stars"
 
 # ✅ NAYA MODEL: NOTIFICATION
 class Notification(models.Model):

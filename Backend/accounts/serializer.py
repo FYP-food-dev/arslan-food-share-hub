@@ -62,8 +62,13 @@ class LoginSerializer(serializers.Serializer):
 
         refresh = RefreshToken.for_user(user)
         roles = user.roles.values_list("name", flat=True)
+         # ✅ YEH 3 LINES ADD KAREIN (Admin check ke liye)
+        roles_list = list(roles)
+        if user.is_staff or user.is_superuser:
+            if "Admin" not in roles_list:
+                roles_list.insert(0, "Admin")
         attrs["user"] = user
-        attrs["roles"] = list(roles)
+        attrs["roles"] = roles_list
         attrs["refresh"] = str(refresh)
         attrs["access"] = str(refresh.access_token)
         return attrs
@@ -75,14 +80,21 @@ class DonorProfileSerializer(serializers.ModelSerializer):
             'organization',
             'organization_address',
         ]
+# class RiderProfileSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = RiderProfile
+#         fields = [
+#             'vehicle_type',
+#             'vehicle_number',
+#             'availability',
+#         ]
+
 class RiderProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = RiderProfile
-        fields = [
-            'vehicle_type',
-            'vehicle_number',
-            'availability',
-        ]
+        fields = ['id', 'user', 'vehicle_type', 'vehicle_number', 'availability', 'approval_status', 'admin_remarks']
+        read_only_fields = ['user', 'approval_status', 'admin_remarks'] # Status admin change karega, user nahi
+
 class ReceiverProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = ReceiverProfile

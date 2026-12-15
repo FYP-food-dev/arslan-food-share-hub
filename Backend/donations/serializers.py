@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.utils import timezone
-from .models import FoodListing, Notification,Donation
+from .models import Feedback, FoodListing, Notification,Donation
 
 class FoodListingSerializer(serializers.ModelSerializer):
     donor_name = serializers.CharField(source='donor.username', read_only=True)
@@ -97,3 +97,22 @@ class DonationSerializer(serializers.ModelSerializer):
         read_only_fields = ['id','receiver','status','created_at']
 
 
+
+
+
+
+
+
+class FeedbackSerializer(serializers.ModelSerializer):
+    reviewer_name = serializers.CharField(source='reviewer.username', read_only=True)
+    recipient_name = serializers.CharField(source='recipient.username', read_only=True)
+    food_name = serializers.CharField(source='donation.food.food_name', read_only=True)
+
+    class Meta:
+        model = Feedback
+        fields = [
+            'id', 'donation', 'reviewer', 'reviewer_name', 
+            'recipient', 'recipient_name', 'food_name', 
+            'rating', 'comments', 'feedback_date'
+        ]
+        read_only_fields = ['id', 'reviewer', 'feedback_date','donation']

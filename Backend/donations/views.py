@@ -4,14 +4,14 @@ from django.shortcuts import render
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from .models import FoodListing
-from .serializers import FoodListingSerializer
+from .serializers import FeedbackSerializer, FoodListingSerializer
 from .permissions import IsDonor, IsOwnerOrReadOnly
 from .models import Notification
 from .serializers import NotificationSerializer
 from rest_framework.views import APIView
 from .serializers import DonationSerializer
 from django.db import transaction
-from .models import Donation
+from .models import Donation, Feedback
 
 
 class FoodListingCreateView(generics.CreateAPIView):
@@ -146,3 +146,35 @@ class MyDonationsView(generics.ListAPIView):
 
     def get_queryset(self):
         return Donation.objects.filter(receiver=self.request.user)
+    
+
+
+
+
+
+class FeedbackCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, donation_id):
+        # 1. Donation dhoondein jo is user (Receiver) ki hai
+        try:
+            donation = Donation.objects.get(pk=donation_id, receiver=request.user)
+        except Donation.DoesNotExist:
+            return Response({"error": "Donation not found or not yours."}, status=status.HTTP_404_NOT_FOUND)
+
+        # 2. Check karein ke donation complete hui hai ya nahi
+        if donation.status != 'completed':
+            return Response({"error": "You can only give feedback after delivery is completed."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 3. Check karein ke pehle se feedback toh nahi diya gaya
+        if Feedback.objects.filter(donation=donation).exists():
+            return Response({"error": "Feedback already submitted for this donation."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 4. Feedback create karein
+        serializer = FeedbackSerializer(data=request.data)
+        if serializer.is_valid():
+            # reviewer = current user (Receiver), recipient = jo request mein bheja gaya (Donor/Rider)
+            serializer.save(donation=donation, reviewer=request.user)
+            return Response({"message": "Feedback submitted successfully!"}, status=status.HTTP_201_CREATED)
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

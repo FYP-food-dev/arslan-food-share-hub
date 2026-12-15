@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    FeedbackCreateView,
     FoodListingCreateView,
     MyListingsView,
     FoodListingDetailView,
@@ -33,7 +34,8 @@ urlpatterns = [
     # ✅ Naye URLs (Receiver ke liye)
     path('available-food/', AvailableFoodListView.as_view(), name='available-food'),
     path('claim-food/<int:pk>/', ClaimFoodView.as_view(), name='claim-food'),
-    path('my-donations/', MyDonationsView.as_view(), name='my-donations')
+    path('my-donations/', MyDonationsView.as_view(), name='my-donations'),
+    path('feedback/<int:donation_id>/', FeedbackCreateView.as_view(), name='give-feedback')
 
 ]
 
