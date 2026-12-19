@@ -34,12 +34,21 @@ import AdminLayout from './Pages/Dashboard/Admin/AdminLayout';
 import AdminUsers from './Pages/Dashboard/Admin/AdminUsers';
 import AdminListings from './Pages/Dashboard/Admin/AdminListings';
 import AdminDeliveries from './Pages/Dashboard/Admin/AdminDeliveries';
+
+import HomePage from "./Pages/Home/HomePage";
+import AboutPage from "./Pages/About/AboutPage";
+import ContactPage from "./Pages/Contact/ContactPage";
+
 const App = () => {
     return (
             <AuthProvider>
                 <NotificationProvider> 
                 <Toaster /> 
                 <Routes>
+                    // routes ke andar
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/about" element={<AboutPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
                     {/* Public Routes */}
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
