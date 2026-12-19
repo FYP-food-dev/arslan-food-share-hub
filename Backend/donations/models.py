@@ -113,5 +113,32 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"To: {self.receiver.username} | {self.title} | Read: {self.is_read}"
+
+
+
+
+
+
+class ContactMessage(models.Model):
+    ROLE_CHOICES = [
+        ('General', 'General Inquiry'),
+        ('Donor', 'Donor Support'),
+        ('Receiver', 'Receiver Support'),
+        ('Rider', 'Rider Verification / Support'),
+        ('Partnership', 'NGO / Partnership'),
+    ]
+
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=25, blank=True)
+    category = models.CharField(max_length=30, choices=ROLE_CHOICES, default='General')
+    subject = models.CharField(max_length=150, blank=True)
+    message = models.TextField()
+    is_resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} - {self.category}"
+
     
 

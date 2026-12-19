@@ -178,3 +178,21 @@ class FeedbackCreateView(APIView):
             return Response({"message": "Feedback submitted successfully!"}, status=status.HTTP_201_CREATED)
         
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+
+
+
+
+
+from rest_framework.permissions import AllowAny
+from .models import ContactMessage
+from .serializers import ContactMessageSerializer
+
+class ContactMessageCreateView(generics.CreateAPIView):
+    queryset = ContactMessage.objects.all()
+    serializer_class = ContactMessageSerializer
+    permission_classes = [AllowAny]

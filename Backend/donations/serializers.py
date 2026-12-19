@@ -116,3 +116,18 @@ class FeedbackSerializer(serializers.ModelSerializer):
             'rating', 'comments', 'feedback_date'
         ]
         read_only_fields = ['id', 'reviewer', 'feedback_date','donation']
+
+
+
+
+
+
+
+
+from .models import ContactMessage
+
+class ContactMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactMessage
+        fields = ['id', 'name', 'email', 'phone', 'category', 'subject', 'message', 'created_at']
+        read_only_fields = ['id', 'created_at']

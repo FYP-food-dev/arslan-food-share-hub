@@ -46,27 +46,59 @@ class UserSerializer(serializers.ModelSerializer):
             'address',
             'profile_picture',]
 
+# class LoginSerializer(serializers.Serializer):
+#     email = serializers.EmailField()
+#     password = serializers.CharField(write_only=True)
+#     def validate(self,attrs):
+#         email=attrs["email"]
+#         password=attrs["password"]
+#         user=authenticate(
+           
+#             email=email,password=password)
+#         if not user:
+#             raise serializers.ValidationError(
+#                 "Invalid email or password."
+#             )
+#         # ✅ Asal fix: email se user nikala, phir username ke sath authenticate kiya
+#         user = authenticate(username=user_obj.username, password=password)
+
+#         if not user:
+#             raise serializers.ValidationError("Invalid email or password.")
+
+#         refresh = RefreshToken.for_user(user)
+#         roles = user.roles.values_list("name", flat=True)
+#          # ✅ YEH 3 LINES ADD KAREIN (Admin check ke liye)
+#         roles_list = list(roles)
+#         if user.is_staff or user.is_superuser:
+#             if "Admin" not in roles_list:
+#                 roles_list.insert(0, "Admin")
+#         attrs["user"] = user
+#         attrs["roles"] = roles_list
+#         attrs["refresh"] = str(refresh)
+#         attrs["access"] = str(refresh.access_token)
+#         return attrs
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
-    def validate(self,attrs):
-        email=attrs["email"]
-        password=attrs["password"]
-        user=authenticate(
-           
-            email=email,password=password)
+
+    def validate(self, attrs):
+        email = attrs["email"].strip()
+        password = attrs["password"]
+
+        user_obj = User.objects.filter(email__iexact=email).first()
+        if not user_obj:
+            raise serializers.ValidationError("Invalid email or password.")
+
+        user = authenticate(username=user_obj.username, password=password)
         if not user:
-            raise serializers.ValidationError(
-                "Invalid email or password."
-            )
+            raise serializers.ValidationError("Invalid email or password.")
 
         refresh = RefreshToken.for_user(user)
-        roles = user.roles.values_list("name", flat=True)
-         # ✅ YEH 3 LINES ADD KAREIN (Admin check ke liye)
-        roles_list = list(roles)
+        roles_list = list(user.roles.values_list("name", flat=True))
         if user.is_staff or user.is_superuser:
             if "Admin" not in roles_list:
                 roles_list.insert(0, "Admin")
+
         attrs["user"] = user
         attrs["roles"] = roles_list
         attrs["refresh"] = str(refresh)

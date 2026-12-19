@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    ContactMessageCreateView,
     FeedbackCreateView,
     FoodListingCreateView,
     MyListingsView,
@@ -35,7 +36,8 @@ urlpatterns = [
     path('available-food/', AvailableFoodListView.as_view(), name='available-food'),
     path('claim-food/<int:pk>/', ClaimFoodView.as_view(), name='claim-food'),
     path('my-donations/', MyDonationsView.as_view(), name='my-donations'),
-    path('feedback/<int:donation_id>/', FeedbackCreateView.as_view(), name='give-feedback')
+    path('feedback/<int:donation_id>/', FeedbackCreateView.as_view(), name='give-feedback'),
+    path('contact/', ContactMessageCreateView.as_view(), name='contact-create'),
 
 ]
 
