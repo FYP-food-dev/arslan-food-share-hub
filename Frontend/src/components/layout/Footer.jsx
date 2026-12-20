@@ -8,11 +8,7 @@ const Footer = () => {
         
         <div>
             <div className="h-9 w-9 rounded-lg overflow-hidden shadow flex items-center justify-center bg-white shrink-0">
-    <img
-      src="/public/logo.jpeg"
-      alt="Food Donation Logo"
-      className="w-full h-full object-cover scale-[1.55]"
-    />
+   <img src="/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
   </div>
           <h3 className="text-white text-lg font-bold mb-2">Food Donation</h3>
           <p className="text-sm text-gray-400">

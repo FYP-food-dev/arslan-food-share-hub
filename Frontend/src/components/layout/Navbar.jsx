@@ -43,7 +43,7 @@ const Navbar = () => {
             {/* <div className="h-9 w-9 rounded-lg bg-green-500 flex items-center justify-center text-white font-bold text-lg shadow">
               F
             </div> */}
-            <img src="/public/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
+           <img src="/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
             <span className="text-xl font-bold text-gray-800">
               Food Donation
             </span>
