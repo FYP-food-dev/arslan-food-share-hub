@@ -302,7 +302,16 @@ const Signup = () => {
                 </form>
 
             </div>
-            <button onClick={logout}>Logout</button>
+            {/* <button onClick={logout}>Logout</button> */}
+                            {/* <button
+                onClick={logout}
+                className="fixed top-5 right-5 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-md shadow-sm hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition"
+                >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7" />
+                </svg>
+                Logout
+                </button> */}
 
         </div>
     );
