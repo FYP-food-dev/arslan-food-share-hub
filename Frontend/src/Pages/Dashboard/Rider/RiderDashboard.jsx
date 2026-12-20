@@ -262,9 +262,10 @@ const RiderDashboard = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Link to="/" className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
+                            {/* <div className="h-8 w-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
                                 F
-                            </div>
+                            </div> */}
+                            <img src="/public/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
                             <div className="leading-tight">
                                 <span className="font-semibold text-slate-900 text-sm block">Food Donation</span>
                                 <span className="text-[11px] text-slate-500 block">Rider Portal</span>

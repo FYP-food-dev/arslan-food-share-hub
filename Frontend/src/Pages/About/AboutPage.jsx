@@ -58,7 +58,7 @@ const AboutPage = () => {
             About Our Platform
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-5 leading-tight">
-            Bridging Surplus Food & <span className="text-green-400">Communities in Lahore</span>
+            Bridging Surplus Food & <span className="text-green-400">Communities </span>
           </h1>
           <p className="text-green-100/90 text-lg max-w-3xl mx-auto leading-relaxed">
             Food Donation is a role-based food rescue and redistribution network designed to
