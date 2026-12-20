@@ -22,11 +22,17 @@ const Footer = () => {
 
         <div>
           <h4 className="text-white font-semibold mb-3">Quick Links</h4>
-          <ul className="space-y-2 text-sm">
+          {/* <ul className="space-y-2 text-sm">
             <li><Link to="/" className="hover:text-green-400">Home</Link></li>
-            <li><a href="#about" className="hover:text-green-400">About</a></li>
-            <li><a href="#contact" className="hover:text-green-400">Contact</a></li>
+            <li><Link to="/about" className="hover:text-green-400">About</Link></li>
+            <li><Link to="/contact" className="hover:text-green-400">Contact</Link></li>
             <li><Link to="/login" className="hover:text-green-400">Login</Link></li>
+          </ul> */}
+          <ul className="space-y-2 text-sm">
+            <li><Link to="/" onClick={() => setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 50)} className="hover:text-green-400">Home</Link></li>
+            <li><Link to="/about" onClick={() => setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 50)} className="hover:text-green-400">About</Link></li> 
+            <li><Link to="/contact"  onClick={() => setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 50)} className="hover:text-green-400" > Contact </Link></li>
+            <li> <Link to="/login" onClick={() => setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 50)} className="hover:text-green-400" >  Login </Link></li>
           </ul>
         </div>
 
