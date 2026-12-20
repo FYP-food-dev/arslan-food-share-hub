@@ -104,22 +104,34 @@ if IS_LOCAL_WINDOWS:
         }
     }
 else:
-    # LIVE PYTHONANYWHERE -> TiDB CLOUD (MySQL Compatible)
+    
+
+    # LIVE PYTHONANYWHERE SETTINGS (SQLite)
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': 'test',
-            'USER': 'eVcjAk7JcayZNUR.root',
-            'PASSWORD': 'Zy2AwOLephERxHLZ',
-            'HOST': 'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',
-            'PORT': '4000',
-            'OPTIONS': {
-                'ssl': {
-                    'ca': '/etc/ssl/certs/ca-certificates.crt',
-                },
-            },
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+
+
+
+# LIVE PYTHONANYWHERE -> TiDB CLOUD (MySQL Compatible)
+    # DATABASES = {
+    #     'default': {
+    #         'ENGINE': 'django.db.backends.mysql',
+    #         'NAME': 'test',
+    #         'USER': 'eVcjAk7JcayZNUR.root',
+    #         'PASSWORD': 'Zy2AwOLephERxHLZ',
+    #         'HOST': 'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',
+    #         'PORT': '4000',
+    #         'OPTIONS': {
+    #             'ssl': {
+    #                 'ca': '/etc/ssl/certs/ca-certificates.crt',
+    #             },
+    #         },
+    #     }
+    # }
 
 AUTH_USER_MODEL = 'accounts.User'
 
