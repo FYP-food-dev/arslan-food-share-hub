@@ -80,7 +80,7 @@ const ReceiverDashboard = () => {
                             {/* <div className="h-8 w-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
                                 F
                             </div> */}
-                            <img src="/public/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
+                            <img src="/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
                             <div className="leading-tight">
                                 <span className="font-semibold text-slate-900 text-sm block">Food Donation</span>
                                 <span className="text-[11px] text-slate-500 block">Receiver Portal</span>
