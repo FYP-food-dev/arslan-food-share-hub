@@ -114,12 +114,12 @@ const Navbar = () => {
           <Link to="/" onClick={() => setMenuOpen(false)} className="block text-gray-700 font-medium">
             Home
           </Link>
-          <a href="#about" onClick={() => setMenuOpen(false)} className="block text-gray-700 font-medium">
+          <Link to="/about" onClick={() => setMenuOpen(false)} className="block text-gray-700 font-medium">
             About
-          </a>
-          <a href="#contact" onClick={() => setMenuOpen(false)} className="block text-gray-700 font-medium">
+          </Link>
+          <Link to="/contact" onClick={() => setMenuOpen(false)} className="block text-gray-700 font-medium">
             Contact
-          </a>
+          </Link>
 
           <div className="pt-2 border-t flex flex-col gap-2">
             {token ? (
