@@ -164,14 +164,17 @@ if IS_PRODUCTION:
         'API_SECRET': '**********',
     }
 
-    STORAGES = {
-        "default": {
-            "BACKEND": "config.cloudinary_storage.MediaCloudinaryStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
-    }
+    # STORAGES = {
+    #     "default": {
+    #         "BACKEND": "config.cloudinary_storage.MediaCloudinaryStorage",
+    #     },
+    #     "staticfiles": {
+    #         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    #     },
+    # }
+
+    # HTTPS proxy ke liye (taake build_absolute_uri https:// de)
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 

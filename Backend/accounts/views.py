@@ -251,9 +251,30 @@ def admin_dashboard_stats(request):
     total_contacts = ContactMessage.objects.count()
     unresolved_contacts = ContactMessage.objects.filter(is_resolved=False).count()
 
-    # 7. Recent Activity (Dashboard preview ke liye)
+    # # 7. Recent Activity (Dashboard preview ke liye)
+    # recent_listings = []
+    # for item in FoodListing.objects.select_related('donor').order_by('-id')[:5]:
+    #     recent_listings.append({
+    #         "id": item.id,
+    #         "food_name": item.food_name,
+    #         "food_type": item.food_type,
+    #         "quantity": item.quantity,
+    #         "quantity_unit": item.quantity_unit or "kg",
+    #         "donor": item.donor.username if item.donor else "—",
+    #         "status": item.status,
+    #         "created_at": item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "",
+    #     })
+
+
+        # 7. Recent Activity (Dashboard preview ke liye)
     recent_listings = []
     for item in FoodListing.objects.select_related('donor').order_by('-id')[:5]:
+        img_url = ""
+        if item.image:
+            try:
+                img_url = request.build_absolute_uri(item.image.url).replace("http://", "https://")
+            except ValueError:
+                img_url = ""
         recent_listings.append({
             "id": item.id,
             "food_name": item.food_name,
@@ -262,6 +283,7 @@ def admin_dashboard_stats(request):
             "quantity_unit": item.quantity_unit or "kg",
             "donor": item.donor.username if item.donor else "—",
             "status": item.status,
+            "image": img_url,
             "created_at": item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "",
         })
 
@@ -720,7 +742,7 @@ def admin_get_listings(request):
         image_url = ""
         if item.image:
             try:
-                image_url = request.build_absolute_uri(item.image.url)
+                image_url = request.build_absolute_uri(item.image.url).replace("http://", "https://")
             except ValueError:
                 image_url = ""
 
