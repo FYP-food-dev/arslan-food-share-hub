@@ -1,3 +1,11 @@
+## 🌐 Live Demo
+- **Frontend:** https://arslan-food-share-hub-cz2a.vercel.app
+- **Backend API:** https://fooddonationhub.pythonanywhere.com/api/
+
+
+
+
+
 # 🍽️ Food Donation & Rescue Platform 
 
 A full-stack, role-based **Surplus Food Donation & Delivery Management System** designed for Lahore. The platform connects **Food Donors**, **Receivers**, and **Admin-Verified Riders** to redistribute surplus food safely, transparently, and efficiently.
