@@ -20,6 +20,11 @@ const RiderDashboard = () => {
         availability: true,
     });
 
+    // --- DYNAMIC PROFILE PICTURE ---
+    const [avatarUrl, setAvatarUrl] = useState(
+        () => localStorage.getItem('profile_picture') || ''
+    );
+
     // --- DELIVERIES DATA FOR APPROVED DASHBOARD ---
     const [deliveries, setDeliveries] = useState([]);
     const [loadingDeliveries, setLoadingDeliveries] = useState(false);
@@ -30,8 +35,15 @@ const RiderDashboard = () => {
 
         if (result.success) {
             if (result.data.exists) {
-                setProfileData(result.data.profile);
-                setStatus(result.data.profile.approval_status);
+                const prof = result.data.profile;
+                setProfileData(prof);
+                setStatus(prof.approval_status);
+
+                // ✅ Profile picture sync
+                if (prof.profile_picture) {
+                    setAvatarUrl(prof.profile_picture);
+                    localStorage.setItem('profile_picture', prof.profile_picture);
+                }
             } else {
                 setStatus('NO_PROFILE');
             }
@@ -65,6 +77,11 @@ const RiderDashboard = () => {
 
     useEffect(() => {
         fetchProfileStatus();
+
+        // ✅ Profile page se update hone par refresh karein
+        const handler = () => fetchProfileStatus();
+        window.addEventListener('profile-updated', handler);
+        return () => window.removeEventListener('profile-updated', handler);
     }, []);
 
     useEffect(() => {
@@ -95,6 +112,7 @@ const RiderDashboard = () => {
 
     const handleLogout = () => {
         if (logout) logout();
+        localStorage.removeItem('profile_picture');
         navigate('/');
     };
 
@@ -257,18 +275,23 @@ const RiderDashboard = () => {
     return (
         <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
             
-            {/* 1. Microsoft-style Clean Top Bar */}
+            {/* 1. Top Bar */}
             <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Link to="/" className="flex items-center gap-2.5">
-                            {/* <div className="h-8 w-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
-                                F
-                            </div> */}
-                            <img src="/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
+                            <img
+                                src="/logo.jpeg"
+                                alt="Food Donation Logo"
+                                className="h-11 w-11 object-contain rounded-xl shadow-sm"
+                            />
                             <div className="leading-tight">
-                                <span className="font-semibold text-slate-900 text-sm block">Food Donation</span>
-                                <span className="text-[11px] text-slate-500 block">Rider Portal</span>
+                                <span className="font-semibold text-slate-900 text-sm block">
+                                    Food Donation
+                                </span>
+                                <span className="text-[11px] text-slate-500 block">
+                                    Rider Portal
+                                </span>
                             </div>
                         </Link>
                     </div>
@@ -293,16 +316,25 @@ const RiderDashboard = () => {
 
                         <NotificationBell />
 
+                        {/* ✅ Dynamic Profile Picture / Initial */}
                         <div className="flex items-center gap-2.5 pl-2">
-                            <div className="h-8 w-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center">
-                                {(user?.username || 'R').charAt(0).toUpperCase()}
-                            </div>
+                            {avatarUrl ? (
+                                <img
+                                    src={avatarUrl}
+                                    alt={profileData?.username || user?.username || 'Rider'}
+                                    className="h-8 w-8 rounded-full object-cover border border-slate-200"
+                                />
+                            ) : (
+                                <div className="h-8 w-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center">
+                                    {(profileData?.username || user?.username || 'R').charAt(0).toUpperCase()}
+                                </div>
+                            )}
                             <div className="hidden sm:block text-left leading-tight">
                                 <p className="text-xs font-semibold text-slate-800">
-                                    {user?.username || 'Rider'}
+                                    {profileData?.username || user?.username || 'Rider'}
                                 </p>
                                 <p className="text-[11px] text-slate-500">
-                                    {user?.email || 'Verified Rider'}
+                                    {profileData?.email || user?.email || 'Verified Rider'}
                                 </p>
                             </div>
                         </div>
@@ -325,7 +357,7 @@ const RiderDashboard = () => {
                     <div>
                         <div className="flex items-center gap-2.5 flex-wrap">
                             <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
-                                Welcome back, {user?.username || 'Rider'}
+                                Welcome back, {profileData?.username || user?.username || 'Rider'}
                             </h1>
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
