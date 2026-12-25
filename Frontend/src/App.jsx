@@ -50,7 +50,7 @@ const App = () => {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/contact" element={<ContactPage />} />
-                    <Route path="profile" element={<AdminProfile />} />
+                   
                     {/* Public Routes */}
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
@@ -75,6 +75,7 @@ const App = () => {
                         <Route path="users" element={<AdminUsers />} />
                         <Route path="listings" element={<AdminListings />} />
                         <Route path="deliveries" element={<AdminDeliveries />} />
+                        <Route path="profile" element={<AdminProfile />} />
                         </Route>
 
                     <Route path="/admin/dashboard" 
