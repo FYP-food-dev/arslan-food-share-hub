@@ -37,4 +37,6 @@ urlpatterns = [
     path('admin/deliveries/create/', views.admin_create_delivery, name='admin-create-delivery'),
     path('admin/deliveries/<int:delivery_id>/update/', views.admin_update_delivery, name='admin-update-delivery'),
     path('admin/deliveries/<int:delivery_id>/delete/', views.admin_delete_delivery, name='admin-delete-delivery'),
+
+    path('admin/profile/', views.admin_get_update_profile, name='admin-profile'),
 ]

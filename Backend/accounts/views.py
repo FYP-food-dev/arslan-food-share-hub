@@ -1074,3 +1074,107 @@ def admin_deliveries_meta(request):
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # ================= ADMIN PROFILE VIEW =================
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAdminUser])
+def admin_get_update_profile(request):
+    user = request.user
+
+    if request.method == 'GET':
+        picture_url = ""
+        if getattr(user, 'profile_picture', None):
+            try:
+                picture_url = request.build_absolute_uri(user.profile_picture.url).replace("http://", "https://")
+            except ValueError:
+                picture_url = ""
+
+        return Response({
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "first_name": user.first_name or "",
+            "last_name": user.last_name or "",
+            "phone": getattr(user, "phone", "") or "",
+            "address": getattr(user, "address", "") or "",
+            "profile_picture": picture_url,
+            "is_staff": user.is_staff,
+            "is_superuser": user.is_superuser,
+            "date_joined": user.date_joined.strftime("%Y-%m-%d %H:%M") if user.date_joined else "",
+            "last_login": user.last_login.strftime("%Y-%m-%d %H:%M") if user.last_login else "Never",
+        })
+
+    if request.method == 'PATCH':
+        if 'username' in request.data:
+            new_username = (request.data.get('username') or '').strip()
+            if not new_username:
+                return Response({"error": "Username cannot be empty."}, status=400)
+            if User.objects.filter(username__iexact=new_username).exclude(id=user.id).exists():
+                return Response({"error": "Username already in use."}, status=400)
+            user.username = new_username
+
+        if 'email' in request.data:
+            new_email = (request.data.get('email') or '').strip()
+            if not new_email:
+                return Response({"error": "Email cannot be empty."}, status=400)
+            if User.objects.filter(email__iexact=new_email).exclude(id=user.id).exists():
+                return Response({"error": "Email already in use."}, status=400)
+            user.email = new_email
+
+        if 'first_name' in request.data:
+            user.first_name = request.data.get('first_name', '')
+        if 'last_name' in request.data:
+            user.last_name = request.data.get('last_name', '')
+        if 'phone' in request.data:
+            user.phone = request.data.get('phone', '')
+        if 'address' in request.data:
+            user.address = request.data.get('address', '')
+
+        # Password change (agar diya gaya ho)
+        new_password = request.data.get('password')
+        if new_password:
+            if len(new_password) < 6:
+                return Response({"error": "Password must be at least 6 characters."}, status=400)
+            user.set_password(new_password)
+
+        # Profile picture upload
+        if 'profile_picture' in request.FILES:
+            user.profile_picture = request.FILES.get('profile_picture')
+
+        user.save()
+
+        picture_url = ""
+        if getattr(user, 'profile_picture', None):
+            try:
+                picture_url = request.build_absolute_uri(user.profile_picture.url).replace("http://", "https://")
+            except ValueError:
+                picture_url = ""
+
+        return Response({
+            "message": "Admin profile updated successfully.",
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "first_name": user.first_name or "",
+                "last_name": user.last_name or "",
+                "phone": getattr(user, "phone", "") or "",
+                "address": getattr(user, "address", "") or "",
+                "profile_picture": picture_url,
+            }
+        }, status=200)
+
+
+

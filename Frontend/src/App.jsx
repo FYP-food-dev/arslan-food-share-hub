@@ -34,6 +34,7 @@ import AdminLayout from './Pages/Dashboard/Admin/AdminLayout';
 import AdminUsers from './Pages/Dashboard/Admin/AdminUsers';
 import AdminListings from './Pages/Dashboard/Admin/AdminListings';
 import AdminDeliveries from './Pages/Dashboard/Admin/AdminDeliveries';
+import AdminProfile from "./Pages/Dashboard/Admin/AdminProfile";
 
 import HomePage from "./Pages/Home/HomePage";
 import AboutPage from "./Pages/About/AboutPage";
@@ -49,6 +50,7 @@ const App = () => {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/contact" element={<ContactPage />} />
+                    <Route path="profile" element={<AdminProfile />} />
                     {/* Public Routes */}
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
