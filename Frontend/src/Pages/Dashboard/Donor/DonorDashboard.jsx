@@ -3,10 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthProvider";
 import NotificationBell from "../../../components/notifications/NotificationBell";
 import { api } from "../../../services/api";
+import { GetProfile } from "../../../services/profileservice";
 
 const DonorDashboard = () => {
     const { user, logout } = useContext(AuthContext);
     const navigate = useNavigate();
+
+    const [avatarUrl, setAvatarUrl] = useState(
+        () => localStorage.getItem("profile_picture") || ""
+    );
 
     const [listings, setListings] = useState([]);
     const [loadingListings, setLoadingListings] = useState(true);
@@ -30,8 +35,26 @@ const DonorDashboard = () => {
         }
     };
 
+    const loadProfileImage = async () => {
+        try {
+            const res = await GetProfile();
+            const pic = res?.data?.profile?.profile_picture;
+            if (pic) {
+                setAvatarUrl(pic);
+                localStorage.setItem("profile_picture", pic);
+            }
+        } catch (err) {
+            console.error("Donor profile image fetch error:", err);
+        }
+    };
+
     useEffect(() => {
         fetchDonorListings();
+        loadProfileImage();
+
+        const handler = () => loadProfileImage();
+        window.addEventListener("profile-updated", handler);
+        return () => window.removeEventListener("profile-updated", handler);
     }, []);
 
     const totalListings = listings.length;
@@ -49,6 +72,7 @@ const DonorDashboard = () => {
 
     const handleLogout = () => {
         if (logout) logout();
+        localStorage.removeItem("profile_picture");
         navigate("/");
     };
 
@@ -63,18 +87,23 @@ const DonorDashboard = () => {
     return (
         <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans">
             
-            {/* 1. Microsoft-style Clean Top Bar */}
+            {/* 1. Top Bar */}
             <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <Link to="/" className="flex items-center gap-2.5">
-                            {/* <div className="h-8 w-8 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
-                                F
-                            </div> */}
-                            <img src="/logo.jpeg" alt="Food Donation Logo" className="h-11 w-11 object-contain rounded-xl shadow-sm"/>
+                            <img
+                                src="/logo.jpeg"
+                                alt="Food Donation Logo"
+                                className="h-11 w-11 object-contain rounded-xl shadow-sm"
+                            />
                             <div className="leading-tight">
-                                <span className="font-semibold text-slate-900 text-sm block">Food Donation</span>
-                                <span className="text-[11px] text-slate-500 block">Donor Portal</span>
+                                <span className="font-semibold text-slate-900 text-sm block">
+                                    Food Donation
+                                </span>
+                                <span className="text-[11px] text-slate-500 block">
+                                    Donor Portal
+                                </span>
                             </div>
                         </Link>
                     </div>
@@ -96,13 +125,26 @@ const DonorDashboard = () => {
 
                         <NotificationBell />
 
+                        {/* Dynamic Profile Picture / Initial */}
                         <div className="flex items-center gap-2.5 pl-2">
-                            <div className="h-8 w-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center">
-                                {(user?.username || "D").charAt(0).toUpperCase()}
-                            </div>
+                            {avatarUrl ? (
+                                <img
+                                    src={avatarUrl}
+                                    alt={user?.username || "Donor"}
+                                    className="h-8 w-8 rounded-full object-cover border border-slate-200"
+                                />
+                            ) : (
+                                <div className="h-8 w-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center">
+                                    {(user?.username || "D").charAt(0).toUpperCase()}
+                                </div>
+                            )}
                             <div className="hidden sm:block text-left leading-tight">
-                                <p className="text-xs font-semibold text-slate-800">{user?.username || "Donor"}</p>
-                                <p className="text-[11px] text-slate-500">{user?.email || "Verified Account"}</p>
+                                <p className="text-xs font-semibold text-slate-800">
+                                    {user?.username || "Donor"}
+                                </p>
+                                <p className="text-[11px] text-slate-500">
+                                    {user?.email || "Verified Account"}
+                                </p>
                             </div>
                         </div>
 
@@ -141,7 +183,7 @@ const DonorDashboard = () => {
                     </Link>
                 </div>
 
-                {/* KPI Metrics Row */}
+                {/* KPI Metrics */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                         <div className="flex items-center justify-between">
@@ -256,7 +298,7 @@ const DonorDashboard = () => {
                     </Link>
                 </div>
 
-                {/* Recent Listings Table (Full Width Clean Card) */}
+                {/* Recent Listings Table */}
                 <div className="bg-white rounded-lg border border-slate-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
                     <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                         <div>
@@ -342,7 +384,6 @@ const DonorDashboard = () => {
 };
 
 export default DonorDashboard;
-
 
 
 
