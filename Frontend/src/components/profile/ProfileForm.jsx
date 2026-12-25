@@ -99,7 +99,11 @@ const ProfileForm = ({ activeRole }) => {
         };
     }
 
-    async function submitProfile(event) {
+
+
+
+
+        async function submitProfile(event) {
         event.preventDefault();
         if (saving) return;
         setSaving(true);
@@ -111,9 +115,32 @@ const ProfileForm = ({ activeRole }) => {
 
         setSaving(false);
 
-        // Axios success response check (status 200/201)
         if (result && (result.status === 200 || result.status === 201 || result.success)) {
             setExistProfile(true);
+
+            // ✅ 1. Updated profile data (incl. profile_picture URL) save karein
+            const updatedProfile = result.data?.profile || {};
+            if (updatedProfile.profile_picture) {
+                localStorage.setItem("profile_picture", updatedProfile.profile_picture);
+            }
+
+            // ✅ 2. localStorage user object update karein
+            try {
+                const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+                const mergedUser = {
+                    ...storedUser,
+                    username: updatedProfile.username || storedUser.username,
+                    email: updatedProfile.email || storedUser.email,
+                    profile_picture: updatedProfile.profile_picture || storedUser.profile_picture || "",
+                };
+                localStorage.setItem("user", JSON.stringify(mergedUser));
+            } catch (e) {
+                console.error("localStorage user update error:", e);
+            }
+
+            // ✅ 3. Dashboards ko notify karein taake header refresh ho jaye
+            window.dispatchEvent(new Event("profile-updated"));
+
             toast.success(
                 existProfile ? "Profile updated successfully!" : "Profile saved successfully!"
             );
@@ -126,6 +153,34 @@ const ProfileForm = ({ activeRole }) => {
             toast.error(errMsg);
         }
     }
+
+    // async function submitProfile(event) {
+    //     event.preventDefault();
+    //     if (saving) return;
+    //     setSaving(true);
+
+    //     const payload = getPayload();
+    //     const result = existProfile
+    //         ? await UpdateProfile(payload)
+    //         : await CreateProfile(payload);
+
+    //     setSaving(false);
+
+    //     // Axios success response check (status 200/201)
+    //     if (result && (result.status === 200 || result.status === 201 || result.success)) {
+    //         setExistProfile(true);
+    //         toast.success(
+    //             existProfile ? "Profile updated successfully!" : "Profile saved successfully!"
+    //         );
+    //     } else {
+    //         const errMsg =
+    //             result?.response?.data?.detail ||
+    //             result?.detail ||
+    //             "Profile save failed. Please check fields.";
+    //         console.error("Profile save error:", result);
+    //         toast.error(errMsg);
+    //     }
+    // }
 
     function handleChange(event) {
         const { name, value } = event.target;
