@@ -45,89 +45,79 @@ def login(request):
         "access": serializer.validated_data["access"],
         "refresh": serializer.validated_data["refresh"],
     })
-@api_view(['GET','POST','PATCH'])
+
+
+@api_view(['GET', 'POST', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def profile(request):
-    print("Method:", request.method)
-    print("User:", request.user)
-    print("Authenticated:", request.user.is_authenticated)
     role = request.query_params.get('role')
     if not role:
-         return Response(
-             {"detail":"Role is required"},
-             status=400
-        )
+        return Response({"detail": "Role is required"}, status=400)
+
     if not request.user.roles.filter(name=role).exists():
-        return Response(
-            {'detail':"You do not have this role"},
-            status=403
-        )
-    
+        return Response({"detail": "You do not have this role"}, status=403)
+
     profile_map = {
         "Donor": (DonorProfile, DonorProfileSerializer),
         "Receiver": (ReceiverProfile, ReceiverProfileSerializer),
         "Rider": (RiderProfile, RiderProfileSerializer),
     }
+
     if role not in profile_map:
-        return Response(
-            {"detail":"Invalid profile role"},
-            status=400
-        )
-    profile_model,profile_serializer=profile_map[role]
+        return Response({"detail": "Invalid profile role"}, status=400)
+
+    profile_model, profile_serializer = profile_map[role]
+
     empty_profile_data = {
-    "Donor": {
-        "organization": "",
-        "organization_address": "",
-    },
-
-    "Receiver": {},
-
-    "Rider": {
-        "vehicle_type": "",
-        "vehicle_number": "",
-        "availability": False,
-        "approval_status": "PENDING",  # <--- Yeh add karein
-        "admin_remarks": "",           # <--- Yeh add karein
+        "Donor": {
+            "organization": "",
+            "organization_address": "",
+        },
+        "Receiver": {},
+        "Rider": {
+            "vehicle_type": "",
+            "vehicle_number": "",
+            "availability": False,
+            "approval_status": "PENDING",
+            "admin_remarks": "",
+        },
     }
-}
-    if request.method=="GET":
+
+    # ✅ GET
+    if request.method == "GET":
         try:
-            profile=profile_model.objects.get(user=request.user)
-            user_data=UserSerializer(request.user).data
-            profile_data=profile_serializer(profile).data
-            response_data={
-                **user_data,
-                **profile_data
-            }
+            profile = profile_model.objects.get(user=request.user)
+            user_data = UserSerializer(request.user, context={'request': request}).data
+            profile_data = profile_serializer(profile, context={'request': request}).data
+            response_data = {**user_data, **profile_data}
             return Response({
-                "exists":True,
-                'profile':response_data
+                "exists": True,
+                "profile": response_data
             })
         except profile_model.DoesNotExist:
-            user_data=UserSerializer(request.user).data
-            profile_data=empty_profile_data[role]
-            response_data={
-                **user_data,
-                **profile_data
-            }
+            user_data = UserSerializer(request.user, context={'request': request}).data
+            profile_data = empty_profile_data[role]
+            response_data = {**user_data, **profile_data}
             return Response({
-                 "exists":False,
-                 'profile':response_data
+                "exists": False,
+                "profile": response_data
             })
+
+    # ✅ POST (Create Profile)
     if request.method == "POST":
-          # ✅ YEH 3 LINES ADD KAREIN (Crash rokne ke liye)
         if profile_model.objects.filter(user=request.user).exists():
-            return Response({"detail": "Profile already exists. Please update via PATCH."}, status=400)
+            return Response(
+                {"detail": "Profile already exists. Please update via PATCH."},
+                status=400
+            )
 
         user_serializer = UserSerializer(
-        request.user,
-        data=request.data,
-        partial=True
-    )
-
-        profile_serializer_instance = profile_serializer(
-        data=request.data
-    )
+            request.user,
+            data=request.data,
+            partial=True,
+            context={'request': request}
+        )
+        profile_serializer_instance = profile_serializer(data=request.data)
 
         user_serializer.is_valid(raise_exception=True)
         profile_serializer_instance.is_valid(raise_exception=True)
@@ -135,42 +125,196 @@ def profile(request):
         user_serializer.save()
 
         profile = profile_model.objects.create(
-        user=request.user,
-        **profile_serializer_instance.validated_data
-    )
+            user=request.user,
+            **profile_serializer_instance.validated_data
+        )
 
         return Response({
-        "exists": True,
-        "profile": {
-            **UserSerializer(request.user).data,
-            **profile_serializer(profile).data
-        }
+            "exists": True,
+            "profile": {
+                **UserSerializer(request.user, context={'request': request}).data,
+                **profile_serializer(profile, context={'request': request}).data
+            }
         }, status=201)
-    if request.method == 'PATCH':
-        profile=profile_model.objects.get(user=request.user)
-        user_serializer=UserSerializer(
+
+    # ✅ PATCH (Update Profile - safe if profile doesn't exist)
+    if request.method == "PATCH":
+        try:
+            profile = profile_model.objects.get(user=request.user)
+        except profile_model.DoesNotExist:
+            return Response(
+                {"detail": "Profile not found. Use POST to create profile first."},
+                status=404
+            )
+
+        user_serializer = UserSerializer(
             request.user,
             data=request.data,
-            partial=True
+            partial=True,
+            context={'request': request}
         )
         profile_serializer_instance = profile_serializer(
-                profile,
-                data=request.data,
-                partial=True
-            )
+            profile,
+            data=request.data,
+            partial=True,
+            context={'request': request}
+        )
+
         user_serializer.is_valid(raise_exception=True)
         profile_serializer_instance.is_valid(raise_exception=True)
+
         user_serializer.save()
         profile_serializer_instance.save()
-        return Response(
-            {
-            'exists':True,
-            'profile':{
-            **UserSerializer(request.user).data,
-            **profile_serializer(profile).data
+
+        return Response({
+            "exists": True,
+            "profile": {
+                **UserSerializer(request.user, context={'request': request}).data,
+                **profile_serializer_instance.data
             }
-            }
-        )
+        })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# @api_view(['GET','POST','PATCH'])
+# @permission_classes([IsAuthenticated])
+# def profile(request):
+#     print("Method:", request.method)
+#     print("User:", request.user)
+#     print("Authenticated:", request.user.is_authenticated)
+#     role = request.query_params.get('role')
+#     if not role:
+#          return Response(
+#              {"detail":"Role is required"},
+#              status=400
+#         )
+#     if not request.user.roles.filter(name=role).exists():
+#         return Response(
+#             {'detail':"You do not have this role"},
+#             status=403
+#         )
+    
+#     profile_map = {
+#         "Donor": (DonorProfile, DonorProfileSerializer),
+#         "Receiver": (ReceiverProfile, ReceiverProfileSerializer),
+#         "Rider": (RiderProfile, RiderProfileSerializer),
+#     }
+#     if role not in profile_map:
+#         return Response(
+#             {"detail":"Invalid profile role"},
+#             status=400
+#         )
+#     profile_model,profile_serializer=profile_map[role]
+#     empty_profile_data = {
+#     "Donor": {
+#         "organization": "",
+#         "organization_address": "",
+#     },
+
+#     "Receiver": {},
+
+#     "Rider": {
+#         "vehicle_type": "",
+#         "vehicle_number": "",
+#         "availability": False,
+#         "approval_status": "PENDING",  # <--- Yeh add karein
+#         "admin_remarks": "",           # <--- Yeh add karein
+#     }
+# }
+#     if request.method=="GET":
+#         try:
+#             profile=profile_model.objects.get(user=request.user)
+#             user_data=UserSerializer(request.user).data
+#             profile_data=profile_serializer(profile).data
+#             response_data={
+#                 **user_data,
+#                 **profile_data
+#             }
+#             return Response({
+#                 "exists":True,
+#                 'profile':response_data
+#             })
+#         except profile_model.DoesNotExist:
+#             user_data=UserSerializer(request.user).data
+#             profile_data=empty_profile_data[role]
+#             response_data={
+#                 **user_data,
+#                 **profile_data
+#             }
+#             return Response({
+#                  "exists":False,
+#                  'profile':response_data
+#             })
+#     if request.method == "POST":
+#           # ✅ YEH 3 LINES ADD KAREIN (Crash rokne ke liye)
+#         if profile_model.objects.filter(user=request.user).exists():
+#             return Response({"detail": "Profile already exists. Please update via PATCH."}, status=400)
+
+#         user_serializer = UserSerializer(
+#         request.user,
+#         data=request.data,
+#         partial=True
+#     )
+
+#         profile_serializer_instance = profile_serializer(
+#         data=request.data
+#     )
+
+#         user_serializer.is_valid(raise_exception=True)
+#         profile_serializer_instance.is_valid(raise_exception=True)
+
+#         user_serializer.save()
+
+#         profile = profile_model.objects.create(
+#         user=request.user,
+#         **profile_serializer_instance.validated_data
+#     )
+
+#         return Response({
+#         "exists": True,
+#         "profile": {
+#             **UserSerializer(request.user).data,
+#             **profile_serializer(profile).data
+#         }
+#         }, status=201)
+#     if request.method == 'PATCH':
+#         profile=profile_model.objects.get(user=request.user)
+#         user_serializer=UserSerializer(
+#             request.user,
+#             data=request.data,
+#             partial=True
+#         )
+#         profile_serializer_instance = profile_serializer(
+#                 profile,
+#                 data=request.data,
+#                 partial=True
+#             )
+#         user_serializer.is_valid(raise_exception=True)
+#         profile_serializer_instance.is_valid(raise_exception=True)
+#         user_serializer.save()
+#         profile_serializer_instance.save()
+#         return Response(
+#             {
+#             'exists':True,
+#             'profile':{
+#             **UserSerializer(request.user).data,
+#             **profile_serializer(profile).data
+#             }
+#             }
+#         )
 
     
 
