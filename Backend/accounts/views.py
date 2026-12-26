@@ -581,6 +581,10 @@ def admin_get_riders(request):
             "username": rider.user.username,
             "email": rider.user.email,
             "phone": getattr(rider.user, "phone", ""),
+             # ⬇️ YAHAN ADD KAREIN
+            "latitude": rider.user.latitude,
+            "longitude": rider.user.longitude,
+            # ⬆️ YAHAN TAK
             "vehicle_type": rider.vehicle_type,
             "vehicle_number": rider.vehicle_number,
             "availability": rider.availability,
@@ -898,6 +902,12 @@ def admin_get_listings(request):
             "quantity": item.quantity,
             "quantity_unit": item.quantity_unit or "kg",
             "address": item.address or "",
+
+             # ⬇️ YAHAN ADD KAREIN (2 lines)
+            "latitude": item.latitude,
+            "longitude": item.longitude,
+
+            
             "pickup_time": item.pickup_time.isoformat() if item.pickup_time else None,
             "expiration_date": item.expiration_date.isoformat() if item.expiration_date else None,
             "image": image_url,
@@ -924,6 +934,28 @@ def admin_create_listing(request):
     status_val = request.data.get('status', 'available')
     donor_id = request.data.get('donor')
     image = request.FILES.get('image')
+     # ⬇️ YAHAN ADD KAREIN (Lat/Lng validation block)
+    latitude = request.data.get('latitude')
+    longitude = request.data.get('longitude')
+
+    lat_val = None
+    lng_val = None
+    if latitude not in (None, ''):
+        try:
+            lat_val = float(latitude)
+            if not (-90 <= lat_val <= 90):
+                return Response({"error": "Latitude must be between -90 and 90."}, status=400)
+        except (TypeError, ValueError):
+            return Response({"error": "Invalid latitude."}, status=400)
+
+    if longitude not in (None, ''):
+        try:
+            lng_val = float(longitude)
+            if not (-180 <= lng_val <= 180):
+                return Response({"error": "Longitude must be between -180 and 180."}, status=400)
+        except (TypeError, ValueError):
+            return Response({"error": "Invalid longitude."}, status=400)
+    # ⬆️ YAHAN TAK
 
     if not food_name or not food_type or not address or not pickup_time or not expiration_date or not donor_id:
         return Response({"error": "Food name, type, address, pickup/expiration time and donor are required."}, status=400)
@@ -950,11 +982,16 @@ def admin_create_listing(request):
         quantity=quantity_int,
         quantity_unit=quantity_unit,
         address=address,
+         # ⬇️ YAHAN ADD KAREIN (2 lines)
+        latitude=lat_val,
+        longitude=lng_val,
+        # ⬆️ YAHAN TAK
         pickup_time=pickup_time,
         expiration_date=expiration_date,
         status=status_val,
         donor=donor,
         image=image if image else None
+
     )
 
     return Response({
@@ -990,6 +1027,33 @@ def admin_update_listing(request, listing_id):
         listing.quantity_unit = request.data.get('quantity_unit')
     if 'address' in request.data:
         listing.address = request.data.get('address')
+     # ⬇️ YAHAN ADD KAREIN (Lat/Lng update block)
+    if 'latitude' in request.data:
+        val = request.data.get('latitude')
+        if val in (None, ''):
+            listing.latitude = None
+        else:
+            try:
+                f = float(val)
+                if not (-90 <= f <= 90):
+                    return Response({"error": "Latitude must be between -90 and 90."}, status=400)
+                listing.latitude = f
+            except (TypeError, ValueError):
+                return Response({"error": "Invalid latitude."}, status=400)
+
+    if 'longitude' in request.data:
+        val = request.data.get('longitude')
+        if val in (None, ''):
+            listing.longitude = None
+        else:
+            try:
+                f = float(val)
+                if not (-180 <= f <= 180):
+                    return Response({"error": "Longitude must be between -180 and 180."}, status=400)
+                listing.longitude = f
+            except (TypeError, ValueError):
+                return Response({"error": "Invalid longitude."}, status=400)
+    # ⬆️ YAHAN TAK
     if 'pickup_time' in request.data and request.data.get('pickup_time'):
         listing.pickup_time = request.data.get('pickup_time')
     if 'expiration_date' in request.data and request.data.get('expiration_date'):
@@ -1080,6 +1144,15 @@ def admin_get_deliveries(request):
             "delivery_time": delivery_time.isoformat() if delivery_time else None,
             "cancellation_reason": getattr(d, 'cancellation_reason', '') or "",
             "food_location": getattr(d, 'food_location', '') or (getattr(food, 'address', '') if food else ""),
+            # ⬇️ YAHAN ADD KAREIN (7 lines)
+            "pickup_latitude": food.latitude if food else None,
+            "pickup_longitude": food.longitude if food else None,
+            "receiver_latitude": receiver.latitude if receiver else None,
+            "receiver_longitude": receiver.longitude if receiver else None,
+            "rider_latitude": getattr(d, "rider_latitude", None),
+            "rider_longitude": getattr(d, "rider_longitude", None),
+            "location_updated_at": d.location_updated_at.isoformat() if getattr(d, "location_updated_at", None) else None,
+            # ⬆️ YAHAN TAK
         })
     return Response(data)
 
@@ -1253,6 +1326,10 @@ def admin_get_update_profile(request):
             "last_name": user.last_name or "",
             "phone": getattr(user, "phone", "") or "",
             "address": getattr(user, "address", "") or "",
+             # ⬇️ YAHAN ADD KAREIN (2 lines)
+            "latitude": user.latitude,
+            "longitude": user.longitude,
+            # ⬆️ YAHAN TAK
             "profile_picture": picture_url,
             "is_staff": user.is_staff,
             "is_superuser": user.is_superuser,
@@ -1286,6 +1363,28 @@ def admin_get_update_profile(request):
         if 'address' in request.data:
             user.address = request.data.get('address', '')
 
+         # ⬇️ YAHAN ADD KAREIN
+        if 'latitude' in request.data:
+            val = request.data.get('latitude')
+            if val in (None, ''):
+                user.latitude = None
+            else:
+                try:
+                    user.latitude = float(val)
+                except (TypeError, ValueError):
+                    return Response({"error": "Invalid latitude."}, status=400)
+
+        if 'longitude' in request.data:
+            val = request.data.get('longitude')
+            if val in (None, ''):
+                user.longitude = None
+            else:
+                try:
+                    user.longitude = float(val)
+                except (TypeError, ValueError):
+                    return Response({"error": "Invalid longitude."}, status=400)
+        # ⬆️ YAHAN TAK
+
         # Password change (agar diya gaya ho)
         new_password = request.data.get('password')
         if new_password:
@@ -1316,6 +1415,11 @@ def admin_get_update_profile(request):
                 "last_name": user.last_name or "",
                 "phone": getattr(user, "phone", "") or "",
                 "address": getattr(user, "address", "") or "",
+
+                 # ⬇️ YAHAN ADD KAREIN
+                "latitude": user.latitude,
+                "longitude": user.longitude,
+                # ⬆️ YAHAN TAK
                 "profile_picture": picture_url,
             }
         }, status=200)

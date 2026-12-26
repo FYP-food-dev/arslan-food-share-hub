@@ -44,7 +44,8 @@ class UserSerializer(serializers.ModelSerializer):
             'email',
             'phone',
             'address',
-            'profile_picture',]
+            'profile_picture',
+            'latitude', 'longitude']
 
 # class LoginSerializer(serializers.Serializer):
 #     email = serializers.EmailField()

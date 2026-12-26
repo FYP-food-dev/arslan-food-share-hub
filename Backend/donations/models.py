@@ -23,6 +23,58 @@ class FoodListing(models.Model):
 
     def __str__(self):
         return self.food_name
+    
+
+
+
+
+
+    # ✅ Pickup coordinates
+    latitude = models.FloatField(blank=True, null=True)
+    longitude = models.FloatField(blank=True, null=True)
+
+    pickup_time = models.DateTimeField()
+    image = models.ImageField(upload_to='food_images/', blank=True)
+    expiration_date = models.DateTimeField()
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('available', 'Available'),
+            ('claimed', 'Claimed'),
+            ('completed', 'Completed')
+        ],
+        default='available'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    donor = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='food_listings'
+    )
+
+    def __str__(self):
+        return self.food_name
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 class Donation(models.Model):
     food = models.ForeignKey(FoodListing, on_delete=models.CASCADE, related_name='donations')
     quantity = models.PositiveIntegerField()
@@ -139,6 +191,14 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.category}"
+
+
+
+    
+
+
+
+
 
     
 
