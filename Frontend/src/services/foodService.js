@@ -1,18 +1,47 @@
 import { api } from "./api";
 
-// ==================== CREATE LISTING ====================
-export async function createListing(payload) {
+// // ==================== CREATE LISTING ====================
+// export async function createListing(payload) {
+//     try {
+//         const response = await api.post('donations/food-listings/', payload, {
+//             headers: {
+//                 'Content-Type': 'multipart/form-data', // ✅ YEH ZAROORI HAI
+//             },
+//         });
+//         return { success: true, data: response.data };
+//     } catch (error) {
+//         return { 
+//             success: false, 
+//             error: error.response?.data || "Network Error" 
+//         };
+//     }
+// }
+
+
+
+// ================= CREATE LISTING =================
+export async function createListing(data) {
+    const formData = new FormData();
+
+    Object.keys(data).forEach((key) => {
+        const value = data[key];
+        // null/undefined skip karein
+        if (value !== null && value !== undefined) {
+            formData.append(key, value);
+        }
+    });
+
     try {
-        const response = await api.post('donations/food-listings/', payload, {
+        const response = await api.post('donations/food-listings/', formData, {
             headers: {
-                'Content-Type': 'multipart/form-data', // ✅ YEH ZAROORI HAI
+                'Content-Type': 'multipart/form-data',
             },
         });
         return { success: true, data: response.data };
     } catch (error) {
-        return { 
-            success: false, 
-            error: error.response?.data || "Network Error" 
+        return {
+            success: false,
+            error: error.response?.data || "Network Error"
         };
     }
 }

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { createListing } from "../../../services/foodService";
 import FoodForm from "../../../components/food/FoodForm";
 import toast from 'react-hot-toast'; // ✅ Import karein
+import LocationPickerMap from "../../../components/location/LocationPickerMap";
 
 const CreateListing = () => {
     const navigate = useNavigate();
@@ -13,6 +14,8 @@ const CreateListing = () => {
         quantity: "",
         quantity_unit: "kg",
         address: "",
+        latitude: null,      // ✅ NAYA
+        longitude: null,     // ✅ NAYA
         pickup_time: "",
         expiration_date: "",
         image: null,
@@ -24,6 +27,20 @@ const CreateListing = () => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     }
+
+
+
+     // ✅ Map se lat/lng receive karne ke liye handler
+    const handleLocationSelect = (lat, lng) => {
+        setFormData(prev => ({
+            ...prev,
+            latitude: lat,
+            longitude: lng,
+        }));
+    };
+
+
+
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -69,6 +86,22 @@ const CreateListing = () => {
                     loading={loading}
                     submitText="Create Listing"
                 />
+
+
+                 {/* ✅ YAHAN MAP ADD KAREIN (FoodForm ke neeche ya upar jahan chahein) */}
+                <div className="mt-6">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Pickup Location Pin (Optional but recommended)
+                    </label>
+                    <LocationPickerMap
+                        latitude={formData.latitude}
+                        longitude={formData.longitude}
+                        onLocationSelect={handleLocationSelect}
+                    />
+                </div>
+
+
+
             </div>
         </div>
     );
