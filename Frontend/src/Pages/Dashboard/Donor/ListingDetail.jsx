@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { getListingById, deleteListing } from "../../../services/foodService";
 import StatusBadge from "../../../components/food/StatusBadge";
+import FoodDeliveryTracker from "../../../components/location/FoodDeliveryTracker";
 
 const ListingDetail = () => {
     const { id } = useParams();
@@ -73,6 +74,14 @@ const ListingDetail = () => {
                         Back
                     </Link>
                 </div>
+
+                                    {/* ⬇️ YAHAN ADD KAREIN (Listing Details ke neeche) */}
+                    {(listing?.status === "claimed" || listing?.status === "completed") && (
+                        <div className="mt-6">
+                            <FoodDeliveryTracker foodId={listing.id} />
+                        </div>
+                    )}
+                    {/* ⬆️ YAHAN TAK */}
             </div>
         </div>
     );
