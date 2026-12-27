@@ -59,6 +59,12 @@ const FoodCard = ({ listing, onDelete }) => {
                         Delete
                     </button>
                 </div>
+                {/* ✅ Tracking Map (Card ke andar) */}
+                {children && (
+                    <div className="pt-3 border-t border-gray-100">
+                        {children}
+                    </div>
+                )}
             </div>
         </div>
     );
