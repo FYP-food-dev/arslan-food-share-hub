@@ -4,9 +4,9 @@ import StatusBadge from "./StatusBadge";
 
 const FoodCard = ({ listing, onDelete, children }) => {
     return (
-        <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition flex flex-col">
             {/* Image */}
-            <div className="h-48 bg-gray-200 flex items-center justify-center">
+            <div className="h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
                 {listing.image ? (
                     <img
                         src={listing.image}
@@ -24,8 +24,8 @@ const FoodCard = ({ listing, onDelete, children }) => {
             </div>
 
             {/* Content */}
-            <div className="p-4">
-                <div className="flex justify-between items-start mb-2">
+            <div className="p-4 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-2 gap-2">
                     <h3 className="text-lg font-bold text-gray-800">{listing.food_name}</h3>
                     <StatusBadge status={listing.status} />
                 </div>
@@ -42,7 +42,7 @@ const FoodCard = ({ listing, onDelete, children }) => {
                 </p>
 
                 {/* Actions */}
-                <div className="flex gap-2 mt-4">
+                <div className="flex gap-2 mt-2">
                     <Link
                         to={`/dashboard/donor/listing/${listing.id}`}
                         className="flex-1 text-center px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium"
@@ -63,9 +63,9 @@ const FoodCard = ({ listing, onDelete, children }) => {
                     </button>
                 </div>
 
-                {/* ✅ Tracking Map (Card ke andar) */}
+                {/* ✅ Tracking Map — White card ke ANDAR */}
                 {children && (
-                    <div className="pt-3 border-t border-gray-100 mt-3">
+                    <div className="mt-4 pt-4 border-t border-gray-100">
                         {children}
                     </div>
                 )}
