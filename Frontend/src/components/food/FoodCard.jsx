@@ -2,7 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import StatusBadge from "./StatusBadge";
 
-const FoodCard = ({ listing, onDelete, children }) => {
+const FoodCard = ({ listing, onDelete, onViewMap }) => {
+    const canTrack =
+        listing.status === "claimed" || listing.status === "completed";
+
     return (
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition flex flex-col">
             {/* Image */}
@@ -18,7 +21,7 @@ const FoodCard = ({ listing, onDelete, children }) => {
                     />
                 ) : (
                     <svg className="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
                     </svg>
                 )}
             </div>
@@ -63,11 +66,15 @@ const FoodCard = ({ listing, onDelete, children }) => {
                     </button>
                 </div>
 
-                {/* ✅ Tracking Map — White card ke ANDAR */}
-                {children && (
-                    <div className="mt-4 pt-4 border-t border-gray-100">
-                        {children}
-                    </div>
+                {/* ✅ View Rider Map Button (Only for claimed/completed) */}
+                {canTrack && onViewMap && (
+                    <button
+                        type="button"
+                        onClick={() => onViewMap(listing.id)}
+                        className="mt-3 w-full py-2 px-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition"
+                    >
+                        📍 View Rider Map
+                    </button>
                 )}
             </div>
         </div>
