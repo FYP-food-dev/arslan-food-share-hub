@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { getMyListings, deleteListing } from "../../../services/foodService";
 import FoodCard from "../../../components/food/FoodCard";
 import EmptyState from "../../../components/food/EmptyState";
-import toast from 'react-hot-toast'; // ✅ Import karein
+import FoodDeliveryTracker from "../../../components/location/FoodDeliveryTracker";
+import toast from "react-hot-toast";
 
 const MyListings = () => {
     const [listings, setListings] = useState([]);
@@ -26,20 +27,22 @@ const MyListings = () => {
 
     async function handleDelete(id) {
         if (!window.confirm("Are you sure you want to delete this listing?")) return;
-        
+
         const result = await deleteListing(id);
         if (result.success) {
-            //alert("Listing deleted successfully!");
-            toast.success("Listing deleted successfully!"); // ✅ Success toast
-            fetchListings(); // Refresh
+            toast.success("Listing deleted successfully!");
+            fetchListings();
         } else {
-            //alert("Error deleting listing.");
-            toast.error("Error deleting listing."); // ✅ Error toast
+            toast.error("Error deleting listing.");
         }
     }
 
     if (loading) {
-        return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                Loading...
+            </div>
+        );
     }
 
     return (
@@ -61,12 +64,19 @@ const MyListings = () => {
                     />
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {listings.map(listing => (
-                            <FoodCard
-                                key={listing.id}
-                                listing={listing}
-                                onDelete={handleDelete}
-                            />
+                        {listings.map((listing) => (
+                            <div key={listing.id} className="flex flex-col gap-2">
+                                <FoodCard
+                                    listing={listing}
+                                    onDelete={handleDelete}
+                                />
+
+                                {(listing.status === "claimed" || listing.status === "completed") && (
+                                    <div className="mt-1">
+                                        <FoodDeliveryTracker foodId={listing.id} height="180px" />
+                                    </div>
+                                )}
+                            </div>
                         ))}
                     </div>
                 )}
