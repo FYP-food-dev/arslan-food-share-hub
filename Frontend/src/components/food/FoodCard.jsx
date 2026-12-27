@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import StatusBadge from "./StatusBadge";
 
-const FoodCard = ({ listing, onDelete }) => {
+const FoodCard = ({ listing, onDelete, children }) => {
     return (
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition">
             {/* Image */}
@@ -12,6 +12,9 @@ const FoodCard = ({ listing, onDelete }) => {
                         src={listing.image}
                         alt={listing.food_name}
                         className="w-full h-full object-cover"
+                        onError={(e) => {
+                            e.target.style.display = "none";
+                        }}
                     />
                 ) : (
                     <svg className="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
@@ -35,7 +38,7 @@ const FoodCard = ({ listing, onDelete }) => {
                 </p>
                 <p className="text-sm text-gray-600 mb-3">
                     <strong>Pickup:</strong>{" "}
-                    {new Date(listing.pickup_time).toLocaleString()}
+                    {listing.pickup_time ? new Date(listing.pickup_time).toLocaleString() : "—"}
                 </p>
 
                 {/* Actions */}
@@ -59,9 +62,10 @@ const FoodCard = ({ listing, onDelete }) => {
                         Delete
                     </button>
                 </div>
+
                 {/* ✅ Tracking Map (Card ke andar) */}
                 {children && (
-                    <div className="pt-3 border-t border-gray-100">
+                    <div className="pt-3 border-t border-gray-100 mt-3">
                         {children}
                     </div>
                 )}
